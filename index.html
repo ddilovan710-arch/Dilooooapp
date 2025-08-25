@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>📦 نظام تخزين المنتجات</title>
+  <style>
+    body { font-family: Tahoma; direction: rtl; text-align: center; }
+    input { margin: 5px; padding: 5px; }
+    button { padding: 8px 12px; margin: 5px; }
+    table { margin: 20px auto; border-collapse: collapse; }
+    td, th { border: 1px solid #999; padding: 6px 10px; }
+  </style>
+</head>
+<body>
+  <h2>🛒 إضافة منتج جديد</h2>
+  <input id="name" placeholder="اسم المنتج">
+  <input id="price" placeholder="السعر">
+  <input id="qty" placeholder="الكمية">
+  <button onclick="saveProduct()">💾 حفظ</button>
+
+  <h2>📦 قائمة المنتجات</h2>
+  <table id="productsTable">
+    <tr>
+      <th>المنتج</th>
+      <th>السعر</th>
+      <th>الكمية</th>
+    </tr>
+  </table>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database.js"></script>
+  <script>
+    // إعدادات Firebase
+    const firebaseConfig = {
+      apiKey: "AIzaSyAYiNmm_zMk2-nAOKolSWOCctJFvLmzDgY",
+      authDomain: "dilovan-mobail.firebaseapp.com",
+      databaseURL: "https://dilovan-mobail-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "dilovan-mobail",
+      storageBucket: "dilovan-mobail.appspot.com",
+      messagingSenderId: "810315687480",
+      appId: "1:810315687480:web:f124b761252e526dd1e8cd"
+    };
+
+    // تشغيل Firebase
+    const app = firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // دالة الحفظ
+    function saveProduct() {
+      const name = document.getElementById("name").value;
+      const price = document.getElementById("price").value;
+      const qty = document.getElementById("qty").value;
+
+      db.ref("products").push({
+        name: name,
+        price: price,
+        qty: qty,
+        date: new Date().toISOString()
+      });
+
+      alert("✅ تم الحفظ بنجاح!");
+    }
+
+    // عرض المنتجات
+    const table = document.getElementById("productsTable");
+    db.ref("products").on("value", snapshot => {
+      table.innerHTML = `
+        <tr>
+          <th>المنتج</th>
+          <th>السعر</th>
+          <th>الكمية</th>
+        </tr>`;
+      snapshot.forEach(child => {
+        const item = child.val();
+        const row = `<tr>
+          <td>${item.name}</td>
+          <td>${item.price}</td>
+          <td>${item.qty}</td>
+        </tr>`;
+        table.innerHTML += row;
+      });
+    });
+  </script>
+</body>
+</html>
